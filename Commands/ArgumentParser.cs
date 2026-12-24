@@ -4,9 +4,7 @@ public static class ArgumentParser
     {
         if (args.Length == 0)
         {
-            Console.Error.WriteLine("No command specified.\n\nUsage: twitch-manager <command>\n\nAvailable commands: get, refresh, authenticate, remove, status");
-            Environment.ExitCode = (int) ExitCode.InvalidArguments;
-            return;
+            throw new ArgumentException();
         }
 
         string command = args[0];
@@ -71,9 +69,7 @@ public static class ArgumentParser
 
             default:
             {
-                Console.Error.WriteLine("No command specified.\n\nUsage: twitch-manager <command>\n\nAvailable commands: get, refresh, authenticate, remove, status");
-                Environment.ExitCode = (int) ExitCode.InvalidArguments;
-                break;
+                throw new ArgumentException();
             }
         }
     }
