@@ -4,15 +4,13 @@ public static class ConfigCommand
 {
     public static Command Build()
     {
-        Command configCommand = new Command("config", "Manage application configuration.");
-        Command setCommand = new Command("set", "Set configuration value.");
+        Command configCommand = new Command("config", "Manage application configuration");
 
+        Command setCommand = new Command("set", "Set configuration value");
         Argument<string> settingArgument = new Argument<string>("setting");
         Argument<string> valueArgument = new Argument<string>("value");
-
         setCommand.Arguments.Add(settingArgument);
         setCommand.Arguments.Add(valueArgument);
-
         setCommand.SetAction(parseResult =>
         {
            string setting = parseResult.GetValue(settingArgument)!;
@@ -20,8 +18,22 @@ public static class ConfigCommand
 
            return Set(setting, value);
         });
-
         configCommand.Add(setCommand);
+
+        Command getCommand = new Command("get", "Get configuration value");
+        Argument<string?> getSettingArgument = new Argument<string?>("setting")
+        {
+            Arity = ArgumentArity.ZeroOrOne
+        };
+        getCommand.Arguments.Add(getSettingArgument);
+        getCommand.SetAction(parseResult =>
+        {
+            string? setting = parseResult.GetValue(getSettingArgument);
+            return Get(setting);
+
+        });
+        configCommand.Add(getCommand);
+
         return configCommand;
     }
 
@@ -68,6 +80,51 @@ public static class ConfigCommand
 
         ConfigManager.Save(ConfigManager.AppConfig);
         Console.WriteLine("success");
+
+        return (int) ExitCode.Succcess;
+    }
+
+    private static int Get(string? setting)
+    {
+
+        if (setting == null)
+        {
+            Console.WriteLine(SerializationHelper.ToJson(new
+            {
+                client_id = ConfigManager.AppConfig.EffectiveClientId,
+                http_port = ConfigManager.AppConfig.HttpPort,
+                http_timeout = ConfigManager.AppConfig.HttpTimeout,
+            }));
+            return (int) ExitCode.Succcess;
+        }
+
+        switch (setting.ToLowerInvariant())
+        {
+            case "client_id":
+                {
+                    Console.WriteLine(ConfigManager.AppConfig.EffectiveClientId);
+                    break;
+                }
+            
+            case "http_port":
+                {
+                    Console.WriteLine(ConfigManager.AppConfig.HttpPort);
+                    break;
+                }
+
+            case "http_timeout":
+                {
+                    Console.WriteLine(ConfigManager.AppConfig.HttpTimeout);
+                    break;
+                }
+
+            default:
+                {
+                    Console.Error.WriteLine($"Unknown setting: {setting}");
+                    return (int) ExitCode.InvalidArguments;
+                }
+
+        }
 
         return (int) ExitCode.Succcess;
     }
