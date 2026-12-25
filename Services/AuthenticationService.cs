@@ -149,7 +149,7 @@ public static class AuthenticationService
         try{
             string url = GenerateUrl(challenge);
             RedirectURL(url);
-            return await codeReceived.Task;
+            return await codeReceived.Task.WaitAsync(TimeSpan.FromMinutes(1));
         }
         finally
         {
