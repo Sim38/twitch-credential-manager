@@ -41,6 +41,11 @@ catch (HttpRequestException e)
     Console.Error.WriteLine(e.Message);
     return (int) ExitCode.AuthenticationError;
 }
+catch (IOException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return (int) ExitCode.PortAlreadyInUse;
+}
 catch (Exception e)
 {
     Console.Error.WriteLine(e.Message);
