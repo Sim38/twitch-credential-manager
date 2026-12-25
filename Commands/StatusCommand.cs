@@ -12,6 +12,6 @@ record StatusCommand() : AppCommand(
         var twitchAuthenticationStatus = new TwitchAuthenticationStatus(twitchCredential);
 
         Console.WriteLine(SerializationHelper.ToJson(twitchAuthenticationStatus));
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 }

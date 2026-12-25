@@ -17,6 +17,6 @@ record RefreshCommand() : AppCommand(
         await AuthenticationService.Refresh(twitchCredential.RefreshToken);
 
         Console.WriteLine("success");
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 }

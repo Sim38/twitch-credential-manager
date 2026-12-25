@@ -76,7 +76,7 @@ public static class ConfigCommand
         ConfigManager.Save(ConfigManager.AppConfig);
         Console.WriteLine("success");
 
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 
     private static Command BuildGetCommand()
@@ -108,7 +108,7 @@ public static class ConfigCommand
                 http_port = ConfigManager.AppConfig.HttpPort,
                 http_timeout = ConfigManager.AppConfig.HttpTimeout,
             }));
-            return (int) ExitCode.Succcess;
+            return (int) ExitCode.Success;
         }
 
         switch (setting.ToLowerInvariant())
@@ -139,7 +139,7 @@ public static class ConfigCommand
 
         }
 
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 
     private static Command BuildResetCommand()
@@ -148,9 +148,9 @@ public static class ConfigCommand
         resetCommand.SetAction(parseResult =>
         {
             ConfigManager.Save(new AppConfig());
-            
+
             Console.WriteLine("success");
-            return (int) ExitCode.Succcess;
+            return (int) ExitCode.Success;
         });
 
         return resetCommand;

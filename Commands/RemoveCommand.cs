@@ -11,6 +11,6 @@ record RemoveCommand() : AppCommand(
         CredentialStore.Delete();
 
         Console.WriteLine("success");
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 }

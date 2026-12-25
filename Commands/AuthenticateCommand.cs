@@ -11,6 +11,6 @@ record AuthenticateCommand() : AppCommand(
         await AuthenticationService.Authenticate();
 
         Console.WriteLine("success");
-        return (int) ExitCode.Succcess;        
+        return (int) ExitCode.Success;        
     }
 }

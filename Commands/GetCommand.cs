@@ -16,7 +16,7 @@ record GetCommand() : AppCommand(
         }
 
         Console.WriteLine(SerializationHelper.ToJson(twitchCredential));
-        return (int) ExitCode.Succcess;
+        return (int) ExitCode.Success;
     }
 };
 
