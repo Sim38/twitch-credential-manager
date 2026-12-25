@@ -28,7 +28,7 @@ public class TwitchAuthenticationStatus
         }
 
         Authenticated = true;
-        AccessTokenStatus = new AccessTokenStatus(!twitchCredential.IsExpried, twitchCredential.ExpiresAt);
+        AccessTokenStatus = new AccessTokenStatus(!twitchCredential.IsExpired, twitchCredential.ExpiresAt);
         TwitchUser = twitchCredential.TwitchUser;
     }
 }

@@ -9,7 +9,7 @@ public class TwitchCredential
     public string TokenType {get; set;}
 
     public DateTimeOffset ExpiresAt {get; set;}
-    public bool IsExpried => DateTimeOffset.UtcNow > ExpiresAt.AddMinutes(-2); 
+    public bool IsExpired => DateTimeOffset.UtcNow > ExpiresAt.AddMinutes(-2); 
 
     public TwitchCredential(){ }
 

@@ -34,7 +34,7 @@ public static class CredentialStore
             return null;
         }
 
-        if (twitchCredential.IsExpried)
+        if (twitchCredential.IsExpired)
         {
             await AuthenticationService.Refresh(twitchCredential.RefreshToken);
             twitchCredential = Get();
