@@ -140,6 +140,7 @@ public static class AuthenticationService
                 return Results.Content("<p>Authentication Successful! You may close this tab.</p>", "text/html");
             }
 
+            codeReceived.TrySetException(new InvalidOperationException($"Missing authorizarion code"));
             return Results.BadRequest("Missing authorization code");
         });
 
