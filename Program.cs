@@ -1,21 +1,48 @@
-﻿try{
-    await ArgumentParser.Parse(args);
+﻿using System.CommandLine;
+
+try
+{
+    AppCommand [] allCommands = [
+        new GetCommand(),
+        new RefreshCommand(),
+        new AuthenticateCommand(),
+        new RemoveCommand(),
+        new StatusCommand()
+    ];
+
+    RootCommand rootCommand = new RootCommand("A Window CLI tool for managing Twitch's OAuth credentials");
+
+    foreach(var appCommand in allCommands)
+    {
+        Command command = new Command(appCommand.CommandName, appCommand.Description);
+        command.SetAction(appCommand.Action);
+        rootCommand.Add(command);
+    }
+
+    ParseResult parseResult = rootCommand.Parse(args);
+
+    if (parseResult.Errors.Count > 0)
+    {
+        await parseResult.InvokeAsync();
+        return (int) ExitCode.InvalidArguments;
+    }
+
+    return await parseResult.InvokeAsync(new InvocationConfiguration
+    {
+        EnableDefaultExceptionHandler = false
+    });
 } 
 catch (ArgumentException)
 {
-    Console.Error.WriteLine("No command specified.\n\nUsage: twitch-manager <command>\n\nAvailable commands: get, refresh, authenticate, remove, status");
-    Environment.ExitCode = (int) ExitCode.InvalidArguments;
-    return;
-}
+    return (int) ExitCode.InvalidArguments;
+}   
 catch (HttpRequestException e)
 {
     Console.Error.WriteLine(e.Message);
-    Environment.ExitCode = (int) ExitCode.AuthenticationError;
-    return;
+    return (int) ExitCode.AuthenticationError;
 }
 catch (Exception e)
 {
     Console.Error.WriteLine(e.Message);
-    Environment.ExitCode = (int) ExitCode.GeneralError;
-    return;
+    return (int) ExitCode.GeneralError;
 }

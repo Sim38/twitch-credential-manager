@@ -23,7 +23,7 @@ public static class AuthenticationService
     private static readonly HttpClient client = new HttpClient();
     const string CLIENT_ID = "lcdifqy2pf6zklxwl0hlxdk1cb90oa";
     const string REDIRECT_URI = "https://localhost:6967";
-    public static async Task Login()
+    public static async Task Authenticate()
     {
         string verifier = GenerateVerifier();
         string challenge = GenerateChallenge(verifier);
@@ -137,7 +137,7 @@ public static class AuthenticationService
             if (!string.IsNullOrEmpty(authorizationCode))
             {
                 codeReceived.TrySetResult(authorizationCode);
-                return Results.Content("<p>Login Successful! You may close this tab.</p>", "text/html");
+                return Results.Content("<p>Authentication Successful! You may close this tab.</p>", "text/html");
             }
 
             return Results.BadRequest("Missing authorization code");

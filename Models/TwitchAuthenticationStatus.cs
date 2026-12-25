@@ -19,7 +19,7 @@ public class TwitchAuthenticationStatus
     public TwitchUser? TwitchUser {get; set;}
 
 
-    public TwitchAuthenticationStatus(TwitchCredential twitchCredential)
+    public TwitchAuthenticationStatus(TwitchCredential? twitchCredential)
     {
         if(twitchCredential == null)
         {
