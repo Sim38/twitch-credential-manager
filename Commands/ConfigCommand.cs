@@ -4,8 +4,18 @@ public static class ConfigCommand
 {
     public static Command Build()
     {
-        Command configCommand = new Command("config", "Manage application configuration");
+        Command configCommand = new Command("config", "Manage application configuration")
+        {
+            BuildSetCommand(),
+            BuildGetCommand(),
+            BuildResetCommand()
+        };
 
+        return configCommand;
+    }
+
+    private static Command BuildSetCommand()
+    {
         Command setCommand = new Command("set", "Set configuration value");
         Argument<string> settingArgument = new Argument<string>("setting");
         Argument<string> valueArgument = new Argument<string>("value");
@@ -18,23 +28,8 @@ public static class ConfigCommand
 
            return Set(setting, value);
         });
-        configCommand.Add(setCommand);
 
-        Command getCommand = new Command("get", "Get configuration value");
-        Argument<string?> getSettingArgument = new Argument<string?>("setting")
-        {
-            Arity = ArgumentArity.ZeroOrOne
-        };
-        getCommand.Arguments.Add(getSettingArgument);
-        getCommand.SetAction(parseResult =>
-        {
-            string? setting = parseResult.GetValue(getSettingArgument);
-            return Get(setting);
-
-        });
-        configCommand.Add(getCommand);
-
-        return configCommand;
+        return setCommand;
     }
 
     private static int Set(string setting, string value)
@@ -84,6 +79,24 @@ public static class ConfigCommand
         return (int) ExitCode.Succcess;
     }
 
+    private static Command BuildGetCommand()
+    {
+        Command getCommand = new Command("get", "Get configuration value");
+        Argument<string?> settingArgument = new Argument<string?>("setting")
+        {
+            Arity = ArgumentArity.ZeroOrOne
+        };
+        getCommand.Arguments.Add(settingArgument);
+        getCommand.SetAction(parseResult =>
+        {
+            string? setting = parseResult.GetValue(settingArgument);
+            return Get(setting);
+
+        });
+
+        return getCommand;
+    }
+
     private static int Get(string? setting)
     {
 
@@ -127,5 +140,19 @@ public static class ConfigCommand
         }
 
         return (int) ExitCode.Succcess;
+    }
+
+    private static Command BuildResetCommand()
+    {
+        Command resetCommand = new Command("reset", "Reset application configuration to default");
+        resetCommand.SetAction(parseResult =>
+        {
+            ConfigManager.Save(new AppConfig());
+            
+            Console.WriteLine("success");
+            return (int) ExitCode.Succcess;
+        });
+
+        return resetCommand;
     }
 }
