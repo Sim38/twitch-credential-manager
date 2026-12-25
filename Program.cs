@@ -20,6 +20,7 @@ try
         command.SetAction(appCommand.Action);
         rootCommand.Add(command);
     }
+    rootCommand.Add(ConfigCommand.Build());
 
     ParseResult parseResult = rootCommand.Parse(args);
 

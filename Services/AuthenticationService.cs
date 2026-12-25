@@ -21,7 +21,7 @@ public static class AuthenticationService
 
 
     private static readonly HttpClient client = new HttpClient();
-    static string CLIENT_ID = ConfigManager.AppConfig.ClientId;
+    static string CLIENT_ID = ConfigManager.AppConfig.EffectiveClientId;
     static string REDIRECT_URI = $"https://localhost:{ConfigManager.AppConfig.HttpPort}";
     static int HTTP_TIMEOUT = ConfigManager.AppConfig.HttpTimeout;
     public static async Task Authenticate()
