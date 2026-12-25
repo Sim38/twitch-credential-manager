@@ -2,7 +2,7 @@ using System.CommandLine;
 
 record GetCommand() : AppCommand(
     CommandName: "get", 
-    Description: "Get Twitch OAuth credentials", 
+    Description: "Retrieve Twitch OAuth credentials", 
     Action: Get
 )
 {

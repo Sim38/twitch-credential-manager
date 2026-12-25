@@ -2,7 +2,7 @@ using System.CommandLine;
 
 record StatusCommand() : AppCommand(
     CommandName: "status",
-    Description: "Get Twitch authentication status",
+    Description: "Check Twitch authentication status",
     Action: Status
 )
 {
