@@ -2,6 +2,8 @@
 
 try
 {
+    ConfigManager.Initialize();
+    
     AppCommand [] allCommands = [
         new GetCommand(),
         new RefreshCommand(),
@@ -32,6 +34,11 @@ try
         EnableDefaultExceptionHandler = false
     });
 } 
+catch (ArgumentOutOfRangeException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return (int) ExitCode.GeneralError;
+}
 catch (ArgumentException)
 {
     return (int) ExitCode.InvalidArguments;

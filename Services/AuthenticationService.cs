@@ -21,8 +21,9 @@ public static class AuthenticationService
 
 
     private static readonly HttpClient client = new HttpClient();
-    const string CLIENT_ID = "lcdifqy2pf6zklxwl0hlxdk1cb90oa";
-    const string REDIRECT_URI = "https://localhost:6967";
+    static string CLIENT_ID = ConfigManager.AppConfig.ClientId;
+    static string REDIRECT_URI = $"https://localhost:{ConfigManager.AppConfig.HttpPort}";
+    static int HTTP_TIMEOUT = ConfigManager.AppConfig.HttpTimeout;
     public static async Task Authenticate()
     {
         string verifier = GenerateVerifier();
@@ -149,7 +150,7 @@ public static class AuthenticationService
         try{
             string url = GenerateUrl(challenge);
             RedirectURL(url);
-            return await codeReceived.Task.WaitAsync(TimeSpan.FromMinutes(1));
+            return await codeReceived.Task.WaitAsync(TimeSpan.FromSeconds(HTTP_TIMEOUT));
         }
         finally
         {
