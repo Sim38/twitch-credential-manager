@@ -11,6 +11,14 @@ public static class ArgumentParser
 
         switch (command)
         {
+            case "-v":
+            case "--version":
+            {
+                VersionCommand.Execute();
+                Environment.ExitCode = (int) ExitCode.Succcess;
+                break;
+            }
+
             case "get":
             {    
                 TwitchCredential? twitchCredential = await CredentialStore.GetValidCredential();
