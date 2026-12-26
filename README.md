@@ -104,7 +104,7 @@ Exit code: 0
 { "authenticated": false, "access_token_status": null, "twitch_user": null }
 ```
 
-Exit code: 4
+Exit code: 0
 
 ## Refresh credentials
 
