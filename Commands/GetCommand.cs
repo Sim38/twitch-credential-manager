@@ -11,8 +11,7 @@ record GetCommand() : AppCommand(
         TwitchCredential? twitchCredential = await CredentialStore.GetValidCredential();
 
         if(twitchCredential == null){
-            Console.Error.WriteLine("Credential not found.");
-            return (int) ExitCode.CredentialNotFound;
+            return ConsoleResponse.Error(ExitCode.CredentialNotFound, ErrorCode.CredentialNotFound, "Credential not found.");
         }
 
         Console.WriteLine(SerializationHelper.ToJson(twitchCredential));

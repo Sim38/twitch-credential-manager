@@ -46,8 +46,7 @@ public static class ConfigCommand
                 {
                     if (!int.TryParse(value, out int port) || port is < 1 or > 65535)
                     {
-                        Console.Error.WriteLine("Invalid HTTP Port");
-                        return (int) ExitCode.InvalidArguments;
+                        return ConsoleResponse.Error(ExitCode.InvalidArguments, ErrorCode.InvalidArguments, "Invalid HTTP Port. HTTP Port must be between 1 and 65535.");
                     }
 
                     ConfigManager.AppConfig.HttpPort = port;
@@ -57,9 +56,8 @@ public static class ConfigCommand
             case "http_timeout":
                 {
                     if (!int.TryParse(value, out int timeout) || timeout <= 0)
-                    {
-                        Console.Error.WriteLine("Invalid HTTP Timeout");
-                        return (int) ExitCode.InvalidArguments;                        
+                    {                
+                        return ConsoleResponse.Error(ExitCode.InvalidArguments, ErrorCode.InvalidArguments, "Invalid HTTP Timeout. HTTP Timeout must be more than 0.");
                     }
 
                     ConfigManager.AppConfig.HttpTimeout = timeout;
@@ -68,15 +66,12 @@ public static class ConfigCommand
 
             default:
                 {
-                    Console.Error.WriteLine($"Unknown setting: {setting}");
-                    return (int)ExitCode.InvalidArguments;
+                    return ConsoleResponse.Error(ExitCode.InvalidArguments, ErrorCode.InvalidArguments, $"Unknown setting: {setting}");
                 }
         }
 
         ConfigManager.Save(ConfigManager.AppConfig);
-        Console.WriteLine("success");
-
-        return (int) ExitCode.Success;
+        return ConsoleResponse.SuccessMessage("Credential updated successfully.");
     }
 
     private static Command BuildGetCommand()
@@ -115,26 +110,25 @@ public static class ConfigCommand
         {
             case "client_id":
                 {
-                    Console.WriteLine(ConfigManager.AppConfig.EffectiveClientId);
+                    Console.WriteLine(SerializationHelper.ToJson(new {client_id = ConfigManager.AppConfig.EffectiveClientId}));
                     break;
                 }
             
             case "http_port":
                 {
-                    Console.WriteLine(ConfigManager.AppConfig.HttpPort);
+                    Console.WriteLine(SerializationHelper.ToJson(new {http_port = ConfigManager.AppConfig.HttpPort}));
                     break;
                 }
 
             case "http_timeout":
                 {
-                    Console.WriteLine(ConfigManager.AppConfig.HttpTimeout);
+                    Console.WriteLine(SerializationHelper.ToJson(new {http_timeout = ConfigManager.AppConfig.HttpTimeout}));
                     break;
                 }
 
             default:
                 {
-                    Console.Error.WriteLine($"Unknown setting: {setting}");
-                    return (int) ExitCode.InvalidArguments;
+                    return ConsoleResponse.Error(ExitCode.InvalidArguments, ErrorCode.InvalidArguments, $"Unknown setting: {setting}");
                 }
 
         }
@@ -149,8 +143,7 @@ public static class ConfigCommand
         {
             ConfigManager.Save(new AppConfig());
 
-            Console.WriteLine("success");
-            return (int) ExitCode.Success;
+            return ConsoleResponse.SuccessMessage("Credential reset successfully.");
         });
 
         return resetCommand;

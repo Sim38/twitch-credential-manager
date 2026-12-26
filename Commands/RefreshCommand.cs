@@ -10,13 +10,11 @@ record RefreshCommand() : AppCommand(
         TwitchCredential? twitchCredential = CredentialStore.Get();
 
         if(twitchCredential == null){
-            Console.Error.WriteLine("Credential not found.");
-            return (int) ExitCode.CredentialNotFound;
+            return ConsoleResponse.Error(ExitCode.CredentialNotFound, ErrorCode.CredentialNotFound, "Credential not found.");
         }
 
         await AuthenticationService.Refresh(twitchCredential.RefreshToken);
 
-        Console.WriteLine("success");
-        return (int) ExitCode.Success;
+        return ConsoleResponse.SuccessMessage("Refreshed access token successfully.");
     }
 }

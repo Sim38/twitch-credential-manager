@@ -27,8 +27,8 @@ This starts the Twitch OAuth authorization flow in your browser. The callback se
 
 ### Successful response:
 
-```
-success
+```json
+{ "success": true, "message": "Authentication successful." }
 ```
 
 Exit code: 0
@@ -61,8 +61,14 @@ Exit code: 0
 
 ### Not authenticated response:
 
-```
-Credential not found
+```json
+{
+  "success": false,
+  "error": {
+    "code": "credential_not_found",
+    "message": "Credential not found."
+  }
+}
 ```
 
 Exit code: 4
@@ -108,16 +114,22 @@ Refreshes the stored access token using the stored refresh token.
 
 ### Successful response:
 
-```
-success
+```json
+{ "success": true, "message": "Refreshed access token successfully." }
 ```
 
 Exit code: 0
 
 ### Not authenticated response:
 
-```
-Credential not found
+```json
+{
+  "success": false,
+  "error": {
+    "code": "credential_not_found",
+    "message": "Credential not found."
+  }
+}
 ```
 
 Exit code: 4
@@ -130,8 +142,8 @@ Removes the credentials stored locally on Windows Credential Manager
 
 ### Successful response:
 
-```
-success
+```json
+{ "success": true, "message": "Removed locally stored twitch credential." }
 ```
 
 Exit code: 0
@@ -165,8 +177,8 @@ Exit code: 0
 
 Example output:
 
-```
-6967
+```json
+{ "http_port": 6967 }
 ```
 
 Exit code: 0
@@ -177,8 +189,8 @@ Exit code: 0
 
 Example output:
 
-```
-success
+```json
+{ "success": true, "message": "Credential reset successfully." }
 ```
 
 Exit code: 0
@@ -189,8 +201,8 @@ Exit code: 0
 
 Example output:
 
-```
-success
+```json
+{ "success": true, "message": "Credential updated successfully." }
 ```
 
 Exit code: 0
@@ -207,16 +219,23 @@ Exit code: 0
 
 ## Exit Codes
 
-The application uses exit codes to communicate the command results
+The application uses standard output streams and process exit codes to communicate command results.
 
-| Exit Code | Description           |
-| --------- | --------------------- |
-| 0         | Success               |
-| 1         | Invalid arguments     |
-| 2         | General error         |
-| 3         | Authentication failed |
-| 4         | Credential not found  |
-| 5         | Port already in use   |
+- Success (exit code 0): The command's result is written to `stdout` in JSON format.
+  - Data-retrieval commands return the requested data directly.
+  - Operations returns a JSON response containing a success message.
+- Failure (non-zero exit code): Error details are written to `stderr` in JSON format.
+
+Applications consuming Twitch Credential Manager should check the process exit code before parsing the output.
+
+| Exit Code | Error Code           | Description           |
+| --------- | -------------------- | --------------------- |
+| 0         | -                    | Success               |
+| 1         | invalid_arguments    | Invalid arguments     |
+| 2         | general_error        | General error         |
+| 3         | authentication_error | Authentication failed |
+| 4         | credential_not_found | Credential not found  |
+| 5         | port_already_in_use  | Port already in use   |
 
 > **_NOTE:_** If you're getting `PortAlreadyInUse` error, try and set a different port. The redirect ports that my Twitch Application supports are: `6967`, `6968` and `6969`. If for some reason, all those ports are used, I recommend you to create your own [Twitch Application](https://dev.twitch.tv/docs/authentication/register-app/) with your own custom port
 

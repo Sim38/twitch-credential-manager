@@ -37,8 +37,7 @@ try
 } 
 catch (ArgumentOutOfRangeException e)
 {
-    Console.Error.WriteLine(e.Message);
-    return (int) ExitCode.GeneralError;
+    return ConsoleResponse.Error(ExitCode.GeneralError, ErrorCode.GeneralError, e.Message);
 }
 catch (ArgumentException)
 {
@@ -46,16 +45,13 @@ catch (ArgumentException)
 }   
 catch (HttpRequestException e)
 {
-    Console.Error.WriteLine(e.Message);
-    return (int) ExitCode.AuthenticationError;
+    return ConsoleResponse.Error(ExitCode.AuthenticationError, ErrorCode.AuthenticationError, e.Message);
 }
 catch (IOException e)
 {
-    Console.Error.WriteLine(e.Message);
-    return (int) ExitCode.PortAlreadyInUse;
+    return ConsoleResponse.Error(ExitCode.PortAlreadyInUse, ErrorCode.PortAlreadyInUse, e.Message);
 }
 catch (Exception e)
 {
-    Console.Error.WriteLine(e.Message);
-    return (int) ExitCode.GeneralError;
+    return ConsoleResponse.Error(ExitCode.GeneralError, ErrorCode.GeneralError, e.Message);
 }
