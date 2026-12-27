@@ -14,7 +14,7 @@ def test_version():
     result = run_app("--version")
 
     assert result["exit_code"] == 0
-    assert "1.1.0" in result["stdout"]
+    assert "1.2.0" in result["stdout"]
     assert result["stderr"] == ""
 
 

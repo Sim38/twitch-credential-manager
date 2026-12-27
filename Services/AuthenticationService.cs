@@ -25,6 +25,7 @@ public static class AuthenticationService
     static string CLIENT_ID = ConfigManager.AppConfig.EffectiveClientId;
     static string REDIRECT_URI = $"https://localhost:{ConfigManager.AppConfig.HttpPort}";
     static int HTTP_TIMEOUT = ConfigManager.AppConfig.HttpTimeout;
+    static string SCOPES = string.Join(" ", ConfigManager.AppConfig.Scopes);
     public static async Task Authenticate()
     {
         string verifier = GenerateVerifier();
@@ -184,7 +185,7 @@ public static class AuthenticationService
                 "?response_type=code" +
                 $"&client_id={CLIENT_ID}" +
                 $"&redirect_uri={REDIRECT_URI}" +
-                $"&scope=channel%3Amanage%3Apolls+channel%3Aread%3Apolls" +
+                $"&scope={SCOPES}" +
                 $"&code_challenge={challenge}" +
                 $"&code_challenge_method=S256";
         return url;

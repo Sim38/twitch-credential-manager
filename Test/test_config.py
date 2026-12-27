@@ -10,6 +10,7 @@ def test_get_default_all():
     assert json["client_id"] == "lcdifqy2pf6zklxwl0hlxdk1cb90oa"
     assert json["http_port"] == 20313
     assert json["http_timeout"] == 60
+    assert json["scopes"] == ["user:bot", "channel:manage:polls", "channel:read:polls"]
 
 
 def test_get_default_client_id():
@@ -34,6 +35,14 @@ def test_get_default_http_timeout():
 
     assert result["exit_code"] == 0
     assert json["http_timeout"] == 60
+
+
+def test_get_default_scopes():
+    result = run_app("config", "get", "scopes")
+    json = parse_result(result)
+
+    assert result["exit_code"] == 0
+    assert json["scopes"] == ["user:bot", "channel:manage:polls", "channel:read:polls"]
 
 
 def test_get_unknown():
@@ -80,6 +89,28 @@ def test_set_http_timeout():
     json = parse_result(result)
     assert result["exit_code"] == 0
     assert json["http_timeout"] == 69
+
+
+def test_set_scopes():
+    result = run_app(
+        "config",
+        "set",
+        "scopes",
+        "channel:manage:broadcast channel:manage:clips channel:manage:moderators channel:manage:videos",
+    )
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["success"] == True
+
+    result = run_app("config", "get", "scopes")
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["scopes"] == [
+        "channel:manage:broadcast",
+        "channel:manage:clips",
+        "channel:manage:moderators",
+        "channel:manage:videos",
+    ]
 
 
 def test_set_invalid_http_port_low():

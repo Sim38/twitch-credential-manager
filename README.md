@@ -223,13 +223,22 @@ Example output:
 
 Exit code: 0
 
+### Updating scopes
+
+Scopes should be provided as space-separated values:
+
+`TwitchCredentialManager config set scopes "channel:manage:broadcast channel:manage:clips channel:manage:moderators channel:manage:videos"`
+
+The quotation marks ensure the entire scope list is passed as a single argument.
+
 ### Available settings:
 
-| Setting      | Description                           | Default          |
-| ------------ | ------------------------------------- | ---------------- |
-| client-id    | Twitch application Client ID override | Built-in default |
-| http-port    | Local OAuth callback server port      | 20313            |
-| http-timeout | OAuth callback timeout in seconds     | 60               |
+| Setting      | Description                                       | Default                                                  | Value format           |
+| ------------ | ------------------------------------------------- | -------------------------------------------------------- | ---------------------- |
+| client-id    | Twitch application Client ID override             | Built-in default                                         | String                 |
+| http-port    | Local OAuth callback server port                  | 20313                                                    | Integer                |
+| http-timeout | OAuth callback timeout in seconds                 | 60                                                       | Integer                |
+| scopes       | OAuth permissions requested during authentication | ["user:bot","channel:manage:polls","channel:read:polls"] | Space-separated string |
 
 > **_NOTE:_** The built-in Client ID is used when no override is configured. Please set the `client-id` if you wish to use your own [Twitch Application](https://dev.twitch.tv/docs/authentication/register-app/) for the OAuth flow.
 
