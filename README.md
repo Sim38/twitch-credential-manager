@@ -33,11 +33,27 @@ This starts the Twitch OAuth authorization flow in your browser. The callback se
 
 Exit code: 0
 
+### Unsuccessful authentication:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "authentication_error",
+    "message": "Missing authorization code."
+  }
+}
+```
+
+Exit code: 3
+
 ## Retrieve credentials
 
 `TwitchCredentialManager get`
 
 Retrieves the stored Twitch credentials from Windows Credential Manager. If the access token has expired, the application attempts to refresh it using the refresh token before returning the credentials.
+
+User must be authenticated using `TwitchCrecentialManager authenticate` first.
 
 ### Successful response:
 
@@ -173,12 +189,12 @@ Exit code: 0
 
 ### Retrieve individual setting
 
-`TwitchCredentialManager config get http_port`
+`TwitchCredentialManager config get client_id`
 
 Example output:
 
 ```json
-{ "http_port": 6967 }
+{ "client_id": "tw17chcl13n71d" }
 ```
 
 Exit code: 0
@@ -197,7 +213,7 @@ Exit code: 0
 
 ### Update a setting
 
-`TwitchCredentialManager config set http_timeout 300`
+`TwitchCredentialManager config set client_id n3wtw17chcl13n7`
 
 Example output:
 
@@ -223,7 +239,7 @@ The application uses standard output streams and process exit codes to communica
 
 - Success (exit code 0): The command's result is written to `stdout` in JSON format.
   - Data-retrieval commands return the requested data directly.
-  - Operations returns a JSON response containing a success message.
+  - Operations return a JSON response containing a success message.
 - Failure (non-zero exit code): Error details are written to `stderr` in JSON format.
 
 Applications consuming Twitch Credential Manager should check the process exit code before parsing the output.
@@ -237,35 +253,130 @@ Applications consuming Twitch Credential Manager should check the process exit c
 | 4         | credential_not_found | Credential not found  |
 | 5         | port_already_in_use  | Port already in use   |
 
-> **_NOTE:_** If you're getting `PortAlreadyInUse` error, try and set a different port. The redirect ports that my Twitch Application supports are: `6967`, `6968` and `6969`. If for some reason, all those ports are used, I recommend you to create your own [Twitch Application](https://dev.twitch.tv/docs/authentication/register-app/) with your own custom port
+> **_NOTE:_** If encounter a `port_already_in_use` error, try configuring a different HTTP callback port.
+>
+> The default Twitch Application supports the following ports: `6767`, `6768`, `6769`, `6967`, `6968`, `6969` and `20313`.
+>
+> If all supported ports are unavailable, you can [register your own Twitch Application](https://dev.twitch.tv/docs/authentication/register-app/) and configure a custom redirect URL and port. Make sure to use `config set client_id` to your own Twitch Application's Client ID.
 
-## Integration
+# Integration
 
 Twitch Credential Manager is designed to be used by other applications.
 
-Instead of implementing Twitch OAuth authentication and credential storage independently, an application can invoke the CLI as a subprocess.
+Instead of implementing Twitch OAuth authentication and credential storage independently, applications can invoke Twitch Credential Manager as a subprocess to retrieve and manage Twitch credentials.
 
-### For example, using python:
+## 1. Retrieving Credentials
+
+Applications can execute Twitch Credential Manager through a subprocess and read its JSON output.
+
+For example, using Python:
 
 ```python
 import subprocess
 import json
 
-result = subprocess.run(
-    ["TwitchCredentialManager", "get"],
-    capture_output=True,
-    text=True
-)
 
-if result.returncode == 0:
-    credentials = json.loads(result.stdout)
+def run_app(*args):
+    result = subprocess.run(
+        ["TwitchCredentialManager", *args], capture_output=True, text=True
+    )
 
-    access_token = credentials["access_token"]
-    refresh_token = credentials["refresh_token"]
-else:
-    print("Unable to retrieve Twitch credentials.")
+    # Successful responses are returned through stdout.
+    if result.returncode == 0:
+        return json.loads(result.stdout)
+
+    # Error responses are returned through stderr.
+    return json.loads(result.stderr)
+
+
+if __name__ == "__main__":
+    credentials = run_app("get")
+    print(f"Authenticated as {credentials['twitch_user']['login']}")
 ```
 
 Other applications can use the same approach with their preferred programming language.
 
 > **IMPORTANT:** Treat returned credentials as secrets. Avoid logging or exposing access tokens and refresh tokens.
+
+### CLI Output
+
+Twitch Credential Manager communicates command results through standard output streams and process exit codes.
+
+| Result             | Output                                |
+| ------------------ | ------------------------------------- |
+| Successful command | JSON on `stdout`                      |
+| Failed command     | JSON on `stderr`                      |
+| Exit code          | `0` for success; non-zero for failure |
+
+Applications should check the exit code before processing the response.
+
+See the [Exit Codes](#exit-codes) section for more information.
+
+## 2. Using Credentials with the Twitch API
+
+When making Twitch API requests using credentials obtained from Twitch Credential Manager, applications must also provide the Twitch application Client ID.
+
+[Twitch API requests](https://dev.twitch.tv/docs/api/get-started) requires the following headers:
+
+```
+Authorization: Bearer <ACCESS_TOKEN>
+Client-Id: <CLIENT_ID>
+```
+
+- The `ACCESS_TOKEN` can be retrieved via `TwitchCredentialManager get`.
+- The `CLIENT_ID` identifies the Twitch Application associated with the access token, and can be retrieved via `TwitchCredentialManager config get client_id`.
+
+### Creating a Twitch Poll example
+
+The following example demonstrate how to retrieve credentials and use them to create a **Twitch Poll** through the [Twitch API](https://dev.twitch.tv/docs/api/polls).
+
+First install the required python package:
+
+```bash
+pip install requests
+```
+
+Then:
+
+```python
+import requests
+
+def create_poll(client_id, broadcaster_id, access_token):
+    url = "https://api.twitch.tv/helix/polls"
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Client-Id": client_id,
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "broadcaster_id": broadcaster_id,
+        "title": "Streaming next Tuesday. Which time works best for you?",
+        "choices": [
+            {"title": "9AM"},
+            {"title": "10AM"},
+            {"title": "7PM"},
+            {"title": "8PM"},
+            {"title": "9PM"},
+        ],
+        "duration": 300,
+    }
+
+    response = requests.post(url, headers=headers, json=payload)
+
+    print("Status Code:", response.status_code)
+    print("Response:", response.json())
+
+
+if __name__ == "__main__":
+    client_id = run_app("config", "get", "client_id")["client_id"]
+
+    credentials = run_app("get")
+    access_token = credentials["access_token"]
+    broadcaster_id = credentials["twitch_user"]["id"]
+
+    create_poll(client_id, broadcaster_id, access_token)
+```
+
+For more information, see the [Twitch Create Poll API reference](https://dev.twitch.tv/docs/api/polls).

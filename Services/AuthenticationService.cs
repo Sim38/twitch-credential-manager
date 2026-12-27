@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net.Http.Headers;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -53,8 +54,8 @@ public static class AuthenticationService
         using HttpResponseMessage userResponse = await client.SendAsync(request);
         userResponse.EnsureSuccessStatusCode();
 
-        TwitchUserResponse twitchUserResponse = await userResponse.Content.ReadFromJsonAsync<TwitchUserResponse>() ?? throw new Exception("Failed to retrieve Twitch User");
-        TwitchUser twitchUser = twitchUserResponse.Data.FirstOrDefault() ?? throw new Exception("Failed to retrieve Twitch User");
+        TwitchUserResponse twitchUserResponse = await userResponse.Content.ReadFromJsonAsync<TwitchUserResponse>() ?? throw new Exception("Failed to retrieve Twitch User.");
+        TwitchUser twitchUser = twitchUserResponse.Data.FirstOrDefault() ?? throw new Exception("Failed to retrieve Twitch User.");
 
         return twitchUser;
     }
@@ -76,10 +77,10 @@ public static class AuthenticationService
         if (!response.IsSuccessStatusCode)
         {
             string errorBody = await response.Content.ReadAsStringAsync();
-            throw new HttpRequestException($"Error getting Twitch Access Token ({(int)response.StatusCode}): {errorBody}");
+            throw new HttpRequestException($"Error getting Twitch Access Token ({(int)response.StatusCode}): {errorBody}.");
         }
 
-        TwitchTokenResponse tokenResponse = await response.Content.ReadFromJsonAsync<TwitchTokenResponse>() ?? throw new Exception("Failed to retrieve Twitch Access Token");
+        TwitchTokenResponse tokenResponse = await response.Content.ReadFromJsonAsync<TwitchTokenResponse>() ?? throw new Exception("Failed to retrieve Twitch Access Token.");
 
         var twitchToken = new TwitchToken(
             AccessToken: tokenResponse.AccessToken,
@@ -107,10 +108,10 @@ public static class AuthenticationService
         if (!response.IsSuccessStatusCode)
         {
             string errorBody = await response.Content.ReadAsStringAsync();
-            throw new HttpRequestException($"Error refreshing Twitch Access Token ({(int)response.StatusCode}): {errorBody}");
+            throw new HttpRequestException($"Error refreshing Twitch Access Token ({(int)response.StatusCode}): {errorBody}.");
         }
 
-        TwitchTokenResponse tokenResponse = await response.Content.ReadFromJsonAsync<TwitchTokenResponse>() ?? throw new Exception("Failed to refresh Twitch Access Token");
+        TwitchTokenResponse tokenResponse = await response.Content.ReadFromJsonAsync<TwitchTokenResponse>() ?? throw new Exception("Failed to refresh Twitch Access Token.");
 
         var twitchToken = new TwitchToken(
             AccessToken: tokenResponse.AccessToken,
@@ -141,7 +142,7 @@ public static class AuthenticationService
                 return Results.Content("<p>Authentication Successful! You may close this tab.</p>", "text/html");
             }
 
-            codeReceived.TrySetException(new InvalidOperationException($"Missing authorizarion code"));
+            codeReceived.TrySetException(new AuthenticationException("Missing authorization code."));
             return Results.BadRequest("Missing authorization code");
         });
 

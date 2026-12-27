@@ -1,4 +1,5 @@
 ﻿using System.CommandLine;
+using System.Security.Authentication;
 
 try
 {
@@ -43,6 +44,10 @@ catch (ArgumentException)
 {
     return (int) ExitCode.InvalidArguments;
 }   
+catch (AuthenticationException e)
+{
+    return ConsoleResponse.Error(ExitCode.AuthenticationError, ErrorCode.AuthenticationError, e.Message);
+}
 catch (HttpRequestException e)
 {
     return ConsoleResponse.Error(ExitCode.AuthenticationError, ErrorCode.AuthenticationError, e.Message);
