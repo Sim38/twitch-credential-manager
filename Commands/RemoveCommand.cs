@@ -10,7 +10,6 @@ record RemoveCommand() : AppCommand(
     {
         CredentialStore.Delete();
 
-        Console.WriteLine("success");
-        return (int) ExitCode.Success;
+        return ConsoleResponse.SuccessMessage("Removed locally stored twitch credential.");
     }
 }

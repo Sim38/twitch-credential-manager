@@ -17,5 +17,8 @@ def run_app(*args):
     }
 
 
-def parse_result(string):
-    return json.loads(string)
+def parse_result(result):
+    if result["exit_code"] == 0:
+        return json.loads(result["stdout"])
+    else:
+        return json.loads(result["stderr"])

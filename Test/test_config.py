@@ -2,61 +2,123 @@ from helper import run_app
 from helper import parse_result
 
 
-def test_get_all():
+def test_get_default_all():
     result = run_app("config", "get")
-    json = parse_result(result["stdout"])
+    json = parse_result(result)
 
-    assert "lcdifqy2pf6zklxwl0hlxdk1cb90oa" in json["client_id"]
+    assert result["exit_code"] == 0
+    assert json["client_id"] == "lcdifqy2pf6zklxwl0hlxdk1cb90oa"
     assert json["http_port"] == 6967
     assert json["http_timeout"] == 60
 
 
 def test_get_default_client_id():
     result = run_app("config", "get", "client_id")
+    json = parse_result(result)
 
-    assert "lcdifqy2pf6zklxwl0hlxdk1cb90oa" in result["stdout"]
+    assert result["exit_code"] == 0
+    assert json["client_id"] == "lcdifqy2pf6zklxwl0hlxdk1cb90oa"
 
 
 def test_get_default_http_port():
     result = run_app("config", "get", "http_port")
+    json = parse_result(result)
 
-    assert "6967" in result["stdout"]
+    assert result["exit_code"] == 0
+    assert json["http_port"] == 6967
 
 
 def test_get_default_http_timeout():
     result = run_app("config", "get", "http_timeout")
+    json = parse_result(result)
 
-    assert "60" in result["stdout"] != None
+    assert result["exit_code"] == 0
+    assert json["http_timeout"] == 60
+
+
+def test_get_unknown():
+    result = run_app("config", "get", "unknown")
+    json = parse_result(result)
+
+    assert result["exit_code"] == 1
+    assert json["success"] == False
+    assert json["error"]["code"] == "invalid_arguments"
 
 
 def test_set_client_id():
     result = run_app("config", "set", "client_id", "test")
-    assert "success" in result["stdout"]
+    json = parse_result(result)
+
+    assert result["exit_code"] == 0
+    assert json["success"] == True
 
     result = run_app("config", "get", "client_id")
-    assert "test" in result["stdout"]
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["client_id"] == "test"
 
 
 def test_set_http_port():
     result = run_app("config", "set", "http_port", "6969")
-    assert "success" in result["stdout"]
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["success"] == True
 
     result = run_app("config", "get", "http_port")
-    assert "6969" in result["stdout"]
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["http_port"] == 6969
 
 
 def test_set_http_timeout():
     result = run_app("config", "set", "http_timeout", "69")
-    assert "success" in result["stdout"]
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["success"] == True
 
     result = run_app("config", "get", "http_timeout")
-    assert "69" in result["stdout"]
+    json = parse_result(result)
+    assert result["exit_code"] == 0
+    assert json["http_timeout"] == 69
+
+
+def test_set_invalid_http_port_low():
+    result = run_app("config", "set", "http_port", "0")
+    json = parse_result(result)
+
+    assert json["success"] == False
+    assert json["error"]["code"] == "invalid_arguments"
+
+
+def test_set_invalid_http_port_high():
+    result = run_app("config", "set", "http_port", "65536")
+    json = parse_result(result)
+
+    assert json["success"] == False
+    assert json["error"]["code"] == "invalid_arguments"
+
+
+def test_set_invalid_http_timeout():
+    result = run_app("config", "set", "http_timeout", "0")
+    json = parse_result(result)
+
+    assert json["success"] == False
+    assert json["error"]["code"] == "invalid_arguments"
+
+
+def test_set_unknown():
+    result = run_app("config", "set", "unknown", "value")
+    json = parse_result(result)
+
+    assert json["success"] == False
+    assert json["error"]["code"] == "invalid_arguments"
 
 
 def test_reset():
     result = run_app("config", "reset")
+    json = parse_result(result)
 
     assert result["exit_code"] == 0
-    assert "success" in result["stdout"]
+    assert json["success"] == True
 
-    test_get_all()
+    test_get_default_all()
