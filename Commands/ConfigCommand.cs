@@ -36,13 +36,13 @@ public static class ConfigCommand
     {
         switch (setting.ToLowerInvariant())
         {
-            case "client_id":
+            case "client-id":
                 {
                     ConfigManager.AppConfig.ClientId = value;
                     break;    
                 }
 
-            case "http_port":
+            case "http-port":
                 {
                     if (!int.TryParse(value, out int port) || port is < 1 or > 65535)
                     {
@@ -53,7 +53,7 @@ public static class ConfigCommand
                     break;
                 }
             
-            case "http_timeout":
+            case "http-timeout":
                 {
                     if (!int.TryParse(value, out int timeout) || timeout <= 0)
                     {                
@@ -108,19 +108,19 @@ public static class ConfigCommand
 
         switch (setting.ToLowerInvariant())
         {
-            case "client_id":
+            case "client-id":
                 {
                     Console.WriteLine(SerializationHelper.ToJson(new {client_id = ConfigManager.AppConfig.EffectiveClientId}));
                     break;
                 }
             
-            case "http_port":
+            case "http-port":
                 {
                     Console.WriteLine(SerializationHelper.ToJson(new {http_port = ConfigManager.AppConfig.HttpPort}));
                     break;
                 }
 
-            case "http_timeout":
+            case "http-timeout":
                 {
                     Console.WriteLine(SerializationHelper.ToJson(new {http_timeout = ConfigManager.AppConfig.HttpTimeout}));
                     break;
