@@ -8,7 +8,7 @@ def test_get_default_all():
 
     assert result["exit_code"] == 0
     assert json["client_id"] == "lcdifqy2pf6zklxwl0hlxdk1cb90oa"
-    assert json["http_port"] == 6967
+    assert json["http_port"] == 20313
     assert json["http_timeout"] == 60
 
 
@@ -25,7 +25,7 @@ def test_get_default_http_port():
     json = parse_result(result)
 
     assert result["exit_code"] == 0
-    assert json["http_port"] == 6967
+    assert json["http_port"] == 20313
 
 
 def test_get_default_http_timeout():

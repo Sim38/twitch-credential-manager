@@ -23,7 +23,7 @@ Twitch Credential Manager provides a centralized way for applications to obtain 
 
 `TwitchCredentialManager authenticate`
 
-This starts the Twitch OAuth authorization flow in your browser. The callback server is hosted on `localhost` port `6967` on default. After successful authentication, the credentials are stored in Windows Credential Manager
+This starts the Twitch OAuth authorization flow in your browser. The callback server is hosted on `localhost` port `20313` on default. After successful authentication, the credentials are stored in Windows Credential Manager
 
 ### Successful response:
 
@@ -180,7 +180,7 @@ Example output:
 ```json
 {
   "client_id": "tw1tchcl13nt1d",
-  "http_port": 6967,
+  "http_port": 20313,
   "http_timeout": 60
 }
 ```
@@ -228,7 +228,7 @@ Exit code: 0
 | Setting      | Description                           | Default          |
 | ------------ | ------------------------------------- | ---------------- |
 | client_id    | Twitch application Client ID override | Built-in default |
-| http_port    | Local OAuth callback server port      | 6967             |
+| http_port    | Local OAuth callback server port      | 20313            |
 | http_timeout | OAuth callback timeout in seconds     | 60               |
 
 > **_NOTE:_** The built-in Client ID is used when no override is configured. Please set the `client_id` if you wish to use your own [Twitch Application](https://dev.twitch.tv/docs/authentication/register-app/) for the OAuth flow.
