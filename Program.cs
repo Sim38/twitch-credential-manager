@@ -38,7 +38,7 @@ try
 } 
 catch (ArgumentOutOfRangeException e)
 {
-    return ConsoleResponse.Error(ExitCode.GeneralError, ErrorCode.GeneralError, e.Message);
+    return ConsoleResponse.Error(ExitCode.InvalidArguments, ErrorCode.InvalidArguments, e.Message);
 }
 catch (ArgumentException)
 {
