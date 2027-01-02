@@ -140,11 +140,15 @@ public static class AuthenticationService
             if (!string.IsNullOrEmpty(authorizationCode))
             {
                 codeReceived.TrySetResult(authorizationCode);
-                return Results.Content("<p>Authentication Successful! You may close this tab.</p>", "text/html");
+
+                string htmlSuccess = await File.ReadAllTextAsync("wwwroot/auth-success.html");
+                return Results.Content(htmlSuccess, "text/html");
             }
 
             codeReceived.TrySetException(new AuthenticationException("Missing authorization code."));
-            return Results.BadRequest("Missing authorization code");
+
+            string htmlFailure = await File.ReadAllTextAsync("wwwroot/auth-failure.html");
+            return Results.Content(htmlFailure, "text/html", statusCode: StatusCodes.Status400BadRequest);
         });
 
         await app.StartAsync();
